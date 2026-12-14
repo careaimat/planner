@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Task list">
+      <header class="sidebar-header">
+        <div class="brand">
+          <button type="button" class="brand-btn" id="btn-home" title="Return to Home">Planner</button>
+          <span class="sync-dot disconnected" id="sync-dot" title="Not connected"></span>
+        </div>
+        <div class="sidebar-header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-sync"
+            title="Sync with Google Sheets"
+            aria-label="Sync with Google Sheets"
+          >↻</button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-settings"
+            title="Cloud connection settings"
+            aria-label="Cloud connection settings"
+          >⚙</button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-sidebar-hide"
+            title="Hide sidebar (Ctrl+\)"
+            aria-label="Hide sidebar"
+          >⇤</button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            title="Toggle light/dark theme"
+            aria-label="Toggle light/dark theme"
+          >
+            <span id="theme-icon">◐</span>
+          </button>
+        </div>
+      </header>
+
+      <form class="quick-add" id="quick-add-form" autocomplete="off">
+        <input
+          type="text"
+          id="new-title"
+          class="quick-input"
+          placeholder="Add a task..."
+          aria-label="Add a task"
+        />
+        <div class="quick-comment-wrap" id="quick-comment-wrap">
+          <input
+            type="text"
+            id="new-comment"
+            class="quick-comment-input"
+            placeholder="Little comment (optional)..."
+            aria-label="Little comment (optional)"
+          />
+          <button type="submit" class="quick-submit-btn" title="Add task (Enter)">Add</button>
+        </div>
+      </form>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search tasks & plans... (/)"
+          aria-label="Search tasks and plans"
+        />
+        <button
+          type="button"
+          class="search-clear hidden"
+          id="search-clear"
+          title="Clear search"
+          aria-label="Clear search"
+        >×</button>
+      </div>
+
+      <div class="list-scroll" id="list-scroll">
+        <ul class="task-list" id="active-list" aria-label="Active tasks"></ul>
+        <div class="empty-list hidden" id="active-empty">
+          Nothing queued. Capture something above.
+        </div>
+
+        <section class="done-section hidden" id="done-section">
+          <button
+            type="button"
+            class="done-toggle"
+            id="done-toggle"
+            aria-expanded="false"
+          >
+            <span class="done-caret" id="done-caret">▸</span>
+            <span id="done-label">Done (0)</span>
+          </button>
+          <ul class="task-list done-list hidden" id="done-list" aria-label="Completed tasks"></ul>
+        </section>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <button
+        type="button"
+        class="icon-btn sidebar-show-btn"
+        id="btn-sidebar-show"
+        title="Show sidebar (Ctrl+\)"
+        aria-label="Show sidebar"
+      >⇥</button>
+      <div class="workspace-empty" id="workspace-empty">
+        <div class="home-inner">
+          <h1 class="home-title" id="home-title">Home</h1>
+          <p class="home-date" id="home-date"></p>
+          <div class="home-stats" id="home-stats"></div>
+          <div class="home-pinned hidden" id="home-pinned">
+            <div class="home-section-label">Pinned</div>
+            <div class="home-pinned-list" id="home-pinned-list"></div>
+          </div>
+          <p class="home-hint">
+            Select a task on the left when you're ready to plan or execute — press <code>Esc</code> or click <strong>Close</strong> anytime to return here, or <code>Ctrl+\</code> to hide/show the sidebar.
+          </p>
+        </div>
+      </div>
+
+      <div class="workspace-content hidden" id="workspace-content">
+        <header class="task-header">
+          <div class="task-header-top">
+            <div class="task-meta-left">
+              <button
+                type="button"
+                class="mobile-back-btn hidden"
+                id="mobile-back-btn"
+                title="Back to list"
+              >← List</button>
+              <span class="file-badge" id="file-badge" title="Google Sheets task ID"></span>
+              <span class="save-status" id="save-status"></span>
+            </div>
+            <div class="task-actions">
+              <button
+                type="button"
+                class="action-btn"
+                id="btn-pin"
+                title="Pin to top"
+              >Pin</button>
+              <button
+                type="button"
+                class="action-btn"
+                id="btn-done"
+                title="Mark done"
+              >Done</button>
+              <button
+                type="button"
+                class="action-btn"
+                id="btn-followup"
+                title="Create a linked follow-up task"
+              >+ Follow-up</button>
+              <button
+                type="button"
+                class="action-btn action-btn-primary"
+                id="btn-mode"
+                title="Toggle Preview / Edit (Ctrl+E)"
+              >Edit</button>
+              <button
+                type="button"
+                class="action-btn"
+                id="btn-copy"
+                title="Copy Markdown plan"
+              >Copy</button>
+              <button
+                type="button"
+                class="action-btn action-btn-danger"
+                id="btn-delete"
+                title="Delete task"
+              >Delete</button>
+              <span class="delete-confirm hidden" id="delete-confirm">
+                <button type="button" class="action-btn action-btn-danger-solid" id="btn-delete-yes">Confirm</button>
+                <button type="button" class="action-btn" id="btn-delete-no">Cancel</button>
+              </span>
+              <button
+                type="button"
+                class="action-btn"
+                id="btn-close"
+                title="Close task and return to Home (Esc)"
+              >Close</button>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            id="detail-title"
+            class="detail-title-input"
+            placeholder="Task title"
+            aria-label="Task title"
+          />
+          <input
+            type="text"
+            id="detail-comment"
+            class="detail-comment-input"
+            placeholder="Add a short comment..."
+            aria-label="Short comment"
+          />
+          <div class="task-chain hidden" id="task-chain"></div>
+          <form class="followup-form hidden" id="followup-form" autocomplete="off">
+            <div class="followup-form-header">New follow-up task</div>
+            <input
+              type="text"
+              id="followup-title"
+              class="followup-input"
+              placeholder="What's the next step? (e.g. Come up with a birthday gift and buy/make it)"
+              aria-label="Follow-up task title"
+            />
+            <input
+              type="text"
+              id="followup-comment"
+              class="followup-comment-input"
+              placeholder="Little comment (optional)..."
+              aria-label="Follow-up task comment"
+            />
+            <div class="followup-form-footer">
+              <div class="followup-options">
+                <label class="followup-check-label">
+                  <input type="checkbox" id="followup-pin" />
+                  <span>Pin to top</span>
+                </label>
+                <label class="followup-check-label hidden" id="followup-complete-parent-wrap">
+                  <input type="checkbox" id="followup-complete-parent" />
+                  <span>Mark current done</span>
+                </label>
+              </div>
+              <div class="followup-buttons">
+                <button type="button" class="action-btn" id="btn-followup-cancel">Cancel</button>
+                <button type="submit" class="action-btn action-btn-primary">Create</button>
+              </div>
+            </div>
+          </form>
+        </header>
+
+        <div class="conflict-banner hidden" id="conflict-banner">
+          <span>This task was updated in Google Sheets while you have unsaved edits.</span>
+          <div class="conflict-actions">
+            <button type="button" class="action-btn action-btn-primary" id="btn-conflict-load">Load latest</button>
+            <button type="button" class="action-btn" id="btn-conflict-keep">Keep mine</button>
+          </div>
+        </div>
+
+        <section class="plan-area" id="plan-area">
+          <div class="plan-preview markdown-body" id="plan-preview"></div>
+          <textarea
+            id="plan-editor"
+            class="plan-editor hidden"
+            placeholder="Write freeform Markdown here, or ask Antigravity in any chat to distill an execution plan into this task..."
+            aria-label="Execution plan Markdown editor"
+          ></textarea>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Connect / Cloud Settings Modal -->
+  <div class="modal-backdrop hidden" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="connect-modal-title">Connect to Google Sheets</h2>
+        <button type="button" class="icon-btn" id="btn-connect-close" aria-label="Close settings">×</button>
+      </div>
+      <p class="modal-desc">
+        Paste your deployed Google Apps Script Web App URL and secret passcode. Credentials stay only in this browser's <code>localStorage</code>.
+      </p>
+      <form id="connect-form" class="connect-form" autocomplete="off">
+        <label class="modal-label">
+          <span>Apps Script Web App URL</span>
+          <input
+            type="url"
+            id="cfg-url"
+            class="modal-input"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            required
+          />
+        </label>
+        <label class="modal-label">
+          <span>Secret Passcode (API_TOKEN)</span>
+          <input
+            type="password"
+            id="cfg-token"
+            class="modal-input"
+            placeholder="Your secret passcode"
+            required
+          />
+        </label>
+        <p class="modal-error hidden" id="connect-error"></p>
+        <div class="modal-actions">
+          <button type="button" class="action-btn" id="btn-copy-setup-link" title="Copy a 1-tap setup link for your phone">Copy phone link</button>
+          <div class="modal-actions-right">
+            <button type="button" class="action-btn action-btn-danger hidden" id="btn-disconnect">Disconnect</button>
+            <button type="submit" class="action-btn action-btn-primary" id="btn-connect-save">Connect</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
