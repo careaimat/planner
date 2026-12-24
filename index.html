@@ -1,313 +1,221 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
   <title>Planner</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="A calm list of things to do.">
+  <meta name="theme-color" content="#24524a">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Task list">
-      <header class="sidebar-header">
-        <div class="brand">
-          <button type="button" class="brand-btn" id="btn-home" title="Return to Home">Planner</button>
-          <span class="sync-dot disconnected" id="sync-dot" title="Not connected"></span>
-        </div>
-        <div class="sidebar-header-actions">
-          <button
-            type="button"
-            class="icon-btn"
-            id="btn-sync"
-            title="Sync with Google Sheets"
-            aria-label="Sync with Google Sheets"
-          >↻</button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="btn-settings"
-            title="Cloud connection settings"
-            aria-label="Cloud connection settings"
-          >⚙</button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="btn-sidebar-hide"
-            title="Hide sidebar (Ctrl+\)"
-            aria-label="Hide sidebar"
-          >⇤</button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="theme-toggle"
-            title="Toggle light/dark theme"
-            aria-label="Toggle light/dark theme"
-          >
-            <span id="theme-icon">◐</span>
-          </button>
-        </div>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <defs><clipPath id="heart-clip"><path d="M10.1 17.4C6.5 14.9 2 11.7 1.9 7.3 1.8 4.6 3.9 2.7 6.2 2.8c1.7.1 3 .9 3.9 2.6.8-1.8 2.3-2.7 4-2.6 2.4.1 4.2 2.1 4 4.8-.2 4.1-4.4 7.3-8 9.8z"/></clipPath></defs>
+    <symbol id="i-pin" viewBox="0 0 20 20"><path d="M7.2 2.9c1.8-.3 3.8-.3 5.6 0-.4 1.7-.5 3.4-.3 5 1.4.7 2.3 1.8 2.6 3.4-3.3.5-6.9.5-10.2 0 .3-1.6 1.2-2.8 2.6-3.4.2-1.7.1-3.4-.3-5zM10 11.7c.2 1.9.1 3.7-.1 5.6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 20 20"><path d="M10.1 17.4C6.5 14.9 2 11.7 1.9 7.3 1.8 4.6 3.9 2.7 6.2 2.8c1.7.1 3 .9 3.9 2.6.8-1.8 2.3-2.7 4-2.6 2.4.1 4.2 2.1 4 4.8-.2 4.1-4.4 7.3-8 9.8z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 20 20"><path d="M4.4 10.1h.1M10 9.9h.1M15.6 10.1h.1" stroke-width="2.6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20"><path d="M2.8 6.1c2.2-.2 4.4-.1 6.6 0M14 6c1-.1 2.2-.1 3.2 0M2.8 14.1c1-.1 2-.1 3 0M10.4 14c2.3-.1 4.5-.1 6.8.1"/><path d="M11.7 3.9c1.4-.2 2.4.8 2.4 2.1s-1 2.3-2.3 2.2c-1.3 0-2.2-1-2.2-2.2 0-1.1.9-2 2.1-2.1zM8 11.9c1.3-.1 2.3.900 2.3 2.1S9.3 16.2 8 16.1s-2.2-1-2.1-2.2c0-1.1.900-2 2.1-2z"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 20 20"><path d="M10.2 3.3c3.8 0 6.6 3 6.5 6.8-.1 3.7-3 6.6-6.8 6.6-3.7 0-6.6-3.1-6.5-6.8.1-3.7 3.1-6.6 6.8-6.6z"/><path d="M10.2 3.3c.2 4.4.1 8.9-.2 13.4 3.7 0 6.6-2.9 6.7-6.6.1-3.8-2.7-6.8-6.5-6.8z" fill="currentColor"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 20 20"><path d="M3.3 4.2c4.4-.4 9-.4 13.4.1.4 3.7.4 7.6 0 11.4-4.5.400-9 .4-13.4 0-.4-3.8-.4-7.7 0-11.5zM8 4.1c.2 3.9.2 7.9-.1 11.8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20"><path d="M12.1 4.3C10.3 6.4 8.5 8.2 6.4 10c2.1 1.7 4 3.6 5.8 5.7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5.3 5.4c3.1 2.9 6.2 6 9.3 9.3M14.8 5.2c-3.2 3-6.4 6.2-9.5 9.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><path d="M9.1 3.8c3 0 5.2 2.3 5.1 5.2 0 3-2.3 5.2-5.2 5.2S3.7 11.9 3.8 9c0-2.9 2.4-5.2 5.3-5.2zM12.9 13c1.2 1.1 2.4 2.3 3.5 3.6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.8 5.2c1.5 1.7 3 3.2 4.8 4.7-1.7 1.5-3.3 3.2-4.7 4.9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10.1 4c.1 4-.1 8-.2 12M4 10.1c4-.2 8-.2 12-.1"/></symbol>
+    <symbol id="i-follow" viewBox="0 0 20 20"><path d="M4.6 3.6c-.2 3-.1 5.4.7 7 .9 1.5 3.6 1.9 10.3 1.6M12.4 8.7c1.1 1.3 2.2 2.4 3.5 3.5-1.3 1-2.5 2.1-3.7 3.5"/></symbol>
+    <symbol id="i-from" viewBox="0 0 20 20"><path d="M16 10.1c-4-.2-8-.2-11.7 0M8 5.9C6.9 7.4 5.7 8.8 4.2 10c1.4 1.2 2.6 2.6 3.7 4.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><path d="M7.2 7.1c3-.2 6-.2 9 0 .2 3.1.2 6.2 0 9.3-3 .2-6 .2-9 0-.2-3.1-.2-6.2 0-9.3zM4.2 12.9c-.5-2.9-.5-6.1-.2-9.1 3-.3 6-.3 8.8.1"/></symbol>
+  </svg>
+
+  <div class="shell" id="shell">
+    <aside class="side on-desk" id="side" aria-label="Task list">
+      <header class="side-head">
+        <button type="button" class="brand" id="btn-home" title="Go to Home">Planner</button>
+        <button type="button" class="sync" id="btn-sync"><span class="sync-dot"></span><span class="sync-text" id="sync-text" role="status"></span></button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Light or dark (T)" aria-label="Switch between light and dark"><svg><use href="#i-theme"/></svg></button>
+        <button type="button" class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+        <button type="button" class="icon-btn desk-only" id="btn-side-hide" title="Hide the list (\)" aria-label="Hide the list"><svg><use href="#i-panel"/></svg></button>
       </header>
 
-      <form class="quick-add" id="quick-add-form" autocomplete="off">
-        <input
-          type="text"
-          id="new-title"
-          class="quick-input"
-          placeholder="Add a task..."
-          aria-label="Add a task"
-        />
-        <div class="quick-comment-wrap" id="quick-comment-wrap">
-          <input
-            type="text"
-            id="new-comment"
-            class="quick-comment-input"
-            placeholder="Little comment (optional)..."
-            aria-label="Little comment (optional)"
-          />
-          <button type="submit" class="quick-submit-btn" title="Add task (Enter)">Add</button>
+      <div class="phone-date" id="phone-date"></div>
+
+      <form class="capture on-paper" id="capture" autocomplete="off">
+        <textarea id="new-title" rows="1" placeholder="Add a task, or paste a rough list" aria-label="Add a task. Each line becomes its own task." enterkeyhint="done"></textarea>
+        <div class="capture-more" id="capture-more" hidden>
+          <input type="text" id="new-comment" placeholder="Short comment" aria-label="Short comment" enterkeyhint="done">
+          <button type="submit" class="btn btn-main" id="btn-add">Add</button>
         </div>
       </form>
 
-      <div class="search-wrap">
-        <input
-          type="search"
-          id="search-input"
-          class="search-input"
-          placeholder="Search tasks & plans... (/)"
-          aria-label="Search tasks and plans"
-        />
-        <button
-          type="button"
-          class="search-clear hidden"
-          id="search-clear"
-          title="Clear search"
-          aria-label="Clear search"
-        >×</button>
+      <div class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="search" placeholder="Search tasks and plans" aria-label="Search tasks and plans" enterkeyhint="search">
       </div>
 
-      <div class="list-scroll" id="list-scroll">
-        <ul class="task-list" id="active-list" aria-label="Active tasks"></ul>
-        <div class="empty-list hidden" id="active-empty">
-          Nothing queued. Capture something above.
-        </div>
-
-        <section class="done-section hidden" id="done-section">
-          <button
-            type="button"
-            class="done-toggle"
-            id="done-toggle"
-            aria-expanded="false"
-          >
-            <span class="done-caret" id="done-caret">▸</span>
-            <span id="done-label">Done (0)</span>
+      <div class="side-scroll">
+        <ul class="tasks" id="active-list" aria-label="Active tasks"></ul>
+        <p class="side-empty" id="active-empty" hidden></p>
+        <section id="done-section" hidden>
+          <button type="button" class="done-toggle" id="done-toggle" aria-expanded="false" aria-controls="done-list">
+            <svg aria-hidden="true"><use href="#i-chevron"/></svg><span id="done-label"></span>
           </button>
-          <ul class="task-list done-list hidden" id="done-list" aria-label="Completed tasks"></ul>
+          <ul class="tasks" id="done-list" aria-label="Finished tasks" hidden></ul>
         </section>
       </div>
     </aside>
 
-    <main class="workspace" id="workspace">
-      <button
-        type="button"
-        class="icon-btn sidebar-show-btn"
-        id="btn-sidebar-show"
-        title="Show sidebar (Ctrl+\)"
-        aria-label="Show sidebar"
-      >⇥</button>
-      <div class="workspace-empty" id="workspace-empty">
-        <div class="home-inner">
-          <h1 class="home-title" id="home-title">Home</h1>
-          <p class="home-date" id="home-date"></p>
-          <div class="home-stats" id="home-stats"></div>
-          <div class="home-pinned hidden" id="home-pinned">
-            <div class="home-section-label">Pinned</div>
-            <div class="home-pinned-list" id="home-pinned-list"></div>
-          </div>
-          <p class="home-hint">
-            Select a task on the left when you're ready to plan or execute — press <code>Esc</code> or click <strong>Close</strong> anytime to return here, or <code>Ctrl+\</code> to hide/show the sidebar.
-          </p>
-        </div>
-      </div>
+    <main class="work" id="work">
+      <button type="button" class="icon-btn side-show on-desk" id="btn-side-show" title="Show the list (\)" aria-label="Show the list"><svg><use href="#i-panel"/></svg></button>
 
-      <div class="workspace-content hidden" id="workspace-content">
-        <header class="task-header">
-          <div class="task-header-top">
-            <div class="task-meta-left">
-              <button
-                type="button"
-                class="mobile-back-btn hidden"
-                id="mobile-back-btn"
-                title="Back to list"
-              >← List</button>
-              <span class="file-badge" id="file-badge" title="Google Sheets task ID"></span>
-              <span class="save-status" id="save-status"></span>
-            </div>
-            <div class="task-actions">
-              <button
-                type="button"
-                class="action-btn"
-                id="btn-pin"
-                title="Pin to top"
-              >Pin</button>
-              <button
-                type="button"
-                class="action-btn"
-                id="btn-done"
-                title="Mark done"
-              >Done</button>
-              <button
-                type="button"
-                class="action-btn"
-                id="btn-followup"
-                title="Create a linked follow-up task"
-              >+ Follow-up</button>
-              <button
-                type="button"
-                class="action-btn action-btn-primary"
-                id="btn-mode"
-                title="Toggle Preview / Edit (Ctrl+E)"
-              >Edit</button>
-              <button
-                type="button"
-                class="action-btn"
-                id="btn-copy"
-                title="Copy Markdown plan"
-              >Copy</button>
-              <button
-                type="button"
-                class="action-btn action-btn-danger"
-                id="btn-delete"
-                title="Delete task"
-              >Delete</button>
-              <span class="delete-confirm hidden" id="delete-confirm">
-                <button type="button" class="action-btn action-btn-danger-solid" id="btn-delete-yes">Confirm</button>
-                <button type="button" class="action-btn" id="btn-delete-no">Cancel</button>
-              </span>
-              <button
-                type="button"
-                class="action-btn"
-                id="btn-close"
-                title="Close task and return to Home (Esc)"
-              >Close</button>
+      <section class="home on-desk" id="home">
+        <h1 id="home-date"></h1>
+        <p class="counts" id="home-sum"></p>
+        <ul class="pile" id="pile" aria-label="Pinned tasks"></ul>
+        <div id="home-note"></div>
+      </section>
+
+      <article class="task" id="task" hidden>
+        <header class="task-bar">
+          <button type="button" class="btn btn-quiet btn-back" id="btn-close" title="Close this task (Esc)"><svg class="phone-only" aria-hidden="true"><use href="#i-back"/></svg><span class="phone-only">Tasks</span><span class="desk-only">Close</span></button>
+          <span class="saved" id="saved" role="status"></span>
+          <span class="spacer"></span>
+          <button type="button" class="icon-btn" id="btn-heart" title="Heart (H)" aria-label="Heart"><svg><use href="#i-heart"/></svg></button>
+          <button type="button" class="icon-btn" id="btn-pin" title="Pin to top (P)" aria-label="Pin to top"><svg><use href="#i-pin"/></svg></button>
+          <button type="button" class="icon-btn desk-only" id="btn-copy" title="Copy Markdown" aria-label="Copy Markdown"><svg><use href="#i-copy"/></svg></button>
+          <button type="button" class="btn" id="btn-follow" title="Add a linked follow-up (F)" aria-label="Add a follow-up" aria-expanded="false" aria-controls="follow"><svg aria-hidden="true"><use href="#i-plus"/></svg><span class="desk-only">Follow-up</span></button>
+          <button type="button" class="btn" id="btn-edit" title="Edit the plan (Ctrl E)">Edit</button>
+          <div class="menu-wrap">
+            <button type="button" class="icon-btn" id="btn-more" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+            <div class="menu" id="menu" role="menu" hidden>
+              <button type="button" role="menuitem" data-act="brief">Copy brief for a new AI chat</button>
+              <button type="button" role="menuitem" data-act="paste">Paste a finished plan</button>
+              <button type="button" role="menuitem" data-act="copy">Copy Markdown</button>
+              <button type="button" role="menuitem" data-act="history">Earlier versions</button>
+              <button type="button" role="menuitem" data-act="delete" class="danger">Delete task</button>
             </div>
           </div>
-
-          <input
-            type="text"
-            id="detail-title"
-            class="detail-title-input"
-            placeholder="Task title"
-            aria-label="Task title"
-          />
-          <input
-            type="text"
-            id="detail-comment"
-            class="detail-comment-input"
-            placeholder="Add a short comment..."
-            aria-label="Short comment"
-          />
-          <div class="task-chain hidden" id="task-chain"></div>
-          <form class="followup-form hidden" id="followup-form" autocomplete="off">
-            <div class="followup-form-header">New follow-up task</div>
-            <input
-              type="text"
-              id="followup-title"
-              class="followup-input"
-              placeholder="What's the next step? (e.g. Come up with a birthday gift and buy/make it)"
-              aria-label="Follow-up task title"
-            />
-            <input
-              type="text"
-              id="followup-comment"
-              class="followup-comment-input"
-              placeholder="Little comment (optional)..."
-              aria-label="Follow-up task comment"
-            />
-            <div class="followup-form-footer">
-              <div class="followup-options">
-                <label class="followup-check-label">
-                  <input type="checkbox" id="followup-pin" />
-                  <span>Pin to top</span>
-                </label>
-                <label class="followup-check-label hidden" id="followup-complete-parent-wrap">
-                  <input type="checkbox" id="followup-complete-parent" />
-                  <span>Mark current done</span>
-                </label>
-              </div>
-              <div class="followup-buttons">
-                <button type="button" class="action-btn" id="btn-followup-cancel">Cancel</button>
-                <button type="submit" class="action-btn action-btn-primary">Create</button>
-              </div>
-            </div>
-          </form>
         </header>
 
-        <div class="conflict-banner hidden" id="conflict-banner">
-          <span>This task was updated in Google Sheets while you have unsaved edits.</span>
-          <div class="conflict-actions">
-            <button type="button" class="action-btn action-btn-primary" id="btn-conflict-load">Load latest</button>
-            <button type="button" class="action-btn" id="btn-conflict-keep">Keep mine</button>
+        <div class="task-scroll" id="task-scroll">
+          <div class="task-page">
+            <div class="title-row">
+              <span id="title-tick"></span>
+              <textarea id="title" rows="1" aria-label="Task title" enterkeyhint="done"></textarea>
+            </div>
+            <input type="text" id="comment" class="comment" placeholder="Short comment" aria-label="Short comment" enterkeyhint="done">
+            <div class="chain" id="chain"></div>
+            <div class="fold" id="fold" inert><div>
+              <form class="follow" id="follow" autocomplete="off">
+                <input type="text" id="follow-title" placeholder="What comes next?" aria-label="Follow-up title" required>
+                <input type="text" id="follow-comment" placeholder="Short comment" aria-label="Follow-up comment">
+                <div class="row">
+                  <label><input type="checkbox" id="follow-pin"> Pin to top</label>
+                  <label id="follow-done-wrap"><input type="checkbox" id="follow-done"> Mark this one done</label>
+                  <span class="spacer"></span>
+                  <button type="button" class="btn btn-quiet" id="follow-cancel">Cancel</button>
+                  <button type="submit" class="btn btn-main">Add follow-up</button>
+                </div>
+              </form>
+            </div></div>
+            <div class="rule" aria-hidden="true"></div>
+
+            <div class="conflict" id="conflict" role="alert" hidden>
+              <p id="conflict-text"></p>
+              <div class="row">
+                <button type="button" class="btn btn-main" id="btn-keep-mine">Use mine</button>
+                <button type="button" class="btn" id="btn-keep-theirs">Use the newer one</button>
+                <button type="button" class="btn" id="btn-copy-mine">Copy mine</button>
+              </div>
+            </div>
+
+            <div class="plan-tools" id="plan-tools" hidden>
+              <span id="plan-progress"></span>
+              <button type="button" class="link" id="btn-ticked"></button>
+            </div>
+            <div class="md" id="plan"></div>
+            <textarea id="editor" class="editor" aria-label="Plan, in Markdown" placeholder="Write freely in Markdown. Start a line with - [ ] for a step you can tick." spellcheck="true" hidden></textarea>
+            <form class="add-step" id="add-step" autocomplete="off">
+              <input type="text" id="step-text" placeholder="Add a step" aria-label="Add a step" enterkeyhint="done">
+            </form>
+
           </div>
         </div>
-
-        <section class="plan-area" id="plan-area">
-          <div class="plan-preview markdown-body" id="plan-preview"></div>
-          <textarea
-            id="plan-editor"
-            class="plan-editor hidden"
-            placeholder="Write freeform Markdown here, or ask Antigravity in any chat to distill an execution plan into this task..."
-            aria-label="Execution plan Markdown editor"
-          ></textarea>
-        </section>
-      </div>
+      </article>
     </main>
   </div>
 
-  <!-- Connect / Cloud Settings Modal -->
-  <div class="modal-backdrop hidden" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title" id="connect-modal-title">Connect to Google Sheets</h2>
-        <button type="button" class="icon-btn" id="btn-connect-close" aria-label="Close settings">×</button>
-      </div>
-      <p class="modal-desc">
-        Paste your deployed Google Apps Script Web App URL and secret passcode. Credentials stay only in this browser's <code>localStorage</code>.
-      </p>
-      <form id="connect-form" class="connect-form" autocomplete="off">
-        <label class="modal-label">
-          <span>Apps Script Web App URL</span>
-          <input
-            type="url"
-            id="cfg-url"
-            class="modal-input"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            required
-          />
-        </label>
-        <label class="modal-label">
-          <span>Secret Passcode (API_TOKEN)</span>
-          <input
-            type="password"
-            id="cfg-token"
-            class="modal-input"
-            placeholder="Your secret passcode"
-            required
-          />
-        </label>
-        <p class="modal-error hidden" id="connect-error"></p>
-        <div class="modal-actions">
-          <button type="button" class="action-btn" id="btn-copy-setup-link" title="Copy a 1-tap setup link for your phone">Copy phone link</button>
-          <div class="modal-actions-right">
-            <button type="button" class="action-btn action-btn-danger hidden" id="btn-disconnect">Disconnect</button>
-            <button type="submit" class="action-btn action-btn-primary" id="btn-connect-save">Connect</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
 
+  <dialog id="dlg-settings" aria-labelledby="set-h">
+    <form id="connect" autocomplete="off">
+      <header><h2 id="set-h">Settings</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+      <p class="note">The planner reads and writes your Google Sheet through its Apps Script address. Both values stay in this browser.</p>
+      <label>Apps Script address<input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+      <label>Passcode<input type="password" id="cfg-token" required></label>
+      <label>Words that give a task a heart<input type="text" id="cfg-words" placeholder="Names or words, separated by commas"><span class="hint">Kept in this browser and your sheet, never in the site’s public code.</span></label>
+      <p class="form-error" id="cfg-error" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" class="btn btn-main" id="cfg-save">Connect</button>
+        <button type="button" class="btn" id="cfg-link" title="Opens the planner already connected. It contains your passcode, so send it only to yourself.">Copy phone link</button>
+      </div>
+      <div class="row row-foot" id="cfg-extra">
+        <button type="button" class="link" id="cfg-export">Download all tasks</button>
+        <button type="button" class="link" id="cfg-keys">Keyboard shortcuts</button>
+        <span class="spacer"></span>
+        <button type="button" class="link danger" id="cfg-off">Disconnect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-paste" aria-labelledby="paste-h">
+    <form id="paste-form">
+      <header><h2 id="paste-h">Paste a finished plan</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+      <p class="note">Steps you already ticked stay ticked. The current plan is kept in Earlier versions.</p>
+      <textarea id="paste-text" class="editor" rows="10" aria-label="Plan in Markdown" required></textarea>
+      <div class="row">
+        <button type="submit" class="btn btn-main" value="replace">Replace plan</button>
+        <button type="submit" class="btn" value="append">Add below current plan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-history" class="wide" aria-labelledby="hist-h">
+    <header><h2 id="hist-h">Earlier versions</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div id="hist-body"></div>
+  </dialog>
+
+  <dialog id="dlg-stuck" class="wide" aria-labelledby="stuck-h">
+    <header><h2 id="stuck-h">Not saved to your sheet</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <p class="note">The sheet refused these. They are still safe in this browser.</p>
+    <div id="stuck-body"></div>
+    <div class="row"><button type="button" class="btn btn-main" id="btn-retry">Try again</button></div>
+  </dialog>
+
+  <dialog id="dlg-keys" aria-labelledby="keys-h">
+    <header><h2 id="keys-h">Keyboard shortcuts</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <dl class="keys">
+      <div><dt><kbd>N</kbd></dt><dd>Add a task</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Search</dd></div>
+      <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move through the list</dd></div>
+      <div><dt><kbd>X</kbd></dt><dd>Mark done or reopen</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>Pin</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>Heart (or type &lt;3 when adding)</dd></div>
+      <div><dt><kbd>E</kbd> or <kbd>Ctrl E</kbd></dt><dd>Edit the plan, or finish editing</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Add a follow-up</dd></div>
+      <div><dt><kbd>\</kbd> or <kbd>Ctrl \</kbd></dt><dd>Hide or show the list</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close the task</dd></div>
+    </dl>
+    <p class="note">They work the same on a Russian or Kazakh layout.</p>
+  </dialog>
+
+  <script src="./text.js"></script>
+  <script src="./store.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
