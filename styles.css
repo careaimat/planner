@@ -7,6 +7,11 @@
 @font-face { font-family: "Podkova"; src: url("./podkova-cyrillic.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Podkova"; src: url("./podkova-cyrillic-ext.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0460-048F, U+0492-04AF, U+04B2-052F, U+20B4; }
 
+/* Room for the notch and, in Telegram's full screen, for its floating buttons */
+:root {
+  --top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --foot: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+}
 :root {
   color-scheme: light;
   --desk: #24524a;
@@ -327,7 +332,7 @@ mark { background: var(--amber-soft); color: inherit; border-radius: 2px; }
 .add-step input { width: 100%; min-height: 40px; padding: 6px 0 6px 30px; border: 0; background: none; outline: 0; }
 .add-step input:focus { box-shadow: 0 1px 0 var(--pen); }
 /* ---------- overlays ---------- */
-.toast { animation: rise .24s var(--spring); position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 6px; max-width: min(520px, calc(100vw - 24px)); padding: 7px 9px 7px 17px; border-radius: 6px; background: var(--ink); color: var(--ground); box-shadow: var(--shadow); font-size: 14px; }
+.toast { animation: rise .24s var(--spring); position: fixed; left: 50%; bottom: calc(22px + var(--foot)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 6px; max-width: min(520px, calc(100vw - 24px)); padding: 7px 9px 7px 17px; border-radius: 6px; background: var(--ink); color: var(--ground); box-shadow: var(--shadow); font-size: 14px; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 14px); } }
 .toast span { padding: 5px 8px 5px 0; }
 .toast button { min-height: 34px; padding: 4px 11px; border: 0; border-radius: 4px; background: none; color: inherit; font-weight: 600; white-space: nowrap; }
@@ -355,6 +360,8 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border: 1px soli
 .version .md { margin: 8px 0 12px; font-size: 14px; }
 .version .md input { pointer-events: none; }
 
+dialog .check { display: inline-flex; align-items: center; gap: 9px; margin: 0; min-height: 42px; font-weight: 400; }
+dialog .check input { width: 19px; height: 19px; min-height: 0; padding: 0; accent-color: var(--pen); }
 .hint { font-size: 13px; font-weight: 400; color: var(--ink-3); }
 .stuck { border-top: 1px solid var(--line); padding: 12px 0; }
 .stuck h3 { margin: 0; font-size: 15px; font-weight: 600; }
@@ -362,7 +369,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border: 1px soli
 
 /* ---------- phone ---------- */
 @media (max-width: 800px) {
-  .shell, .shell.side-off { grid-template-columns: minmax(0, 1fr); transition: none; }
+  .shell, .shell.side-off { grid-template-columns: minmax(0, 1fr); transition: none; padding: 0 var(--tg-safe-area-inset-right, 0px) 0 var(--tg-safe-area-inset-left, 0px); }
   .side, .shell.side-off .side { width: auto; transform: none; opacity: 1; visibility: visible; transition: none; }
   .shell:not(.has-task) .work, .shell.has-task .side { display: none !important; }
   .shell .side-show { display: none !important; }
@@ -372,24 +379,24 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border: 1px soli
   .capture textarea, .capture-more input, .search input, .comment, .add-step input, .follow input[type="text"], dialog label input, .editor { font-size: 16px; }
   .icon-btn { width: 42px; height: 42px; }
   .btn, .link { min-height: 42px; }
-  .side-head { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 0; }
+  .side-head { padding-top: calc(10px + var(--top)); padding-bottom: 0; }
   .side-head .brand { font: 550 16px/1.3 "Golos", sans-serif; color: var(--ink-2); }
   .phone-date { display: block; padding: 2px 20px 16px; }
   .phone-date strong { display: block; font: 500 37px/.98 var(--stamp); letter-spacing: -.025em; }
   .phone-date .counts { margin-top: 9px; gap: 16px; font-size: 14px; }
-  .side-scroll { padding: 4px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .side-scroll { padding: 4px 0 calc(80px + var(--foot)); }
   .item { padding: 12px 18px 12px 20px; border-radius: 0; }
   .tick { width: 44px; height: 44px; margin: -11px -12px; }
   .tick svg { width: 22px; height: 22px; }
   .title-row .tick { margin: -4px -9px; }
   .task, .shell.side-off .task { margin: 0; border-radius: 0; box-shadow: none; }
-  .shell.side-off .task-bar, .task-bar { padding: calc(4px + env(safe-area-inset-top)) 6px 4px; gap: 3px; }
+  .shell.side-off .task-bar, .task-bar { padding: calc(4px + var(--top)) 6px 4px; gap: 3px; }
   #btn-follow { width: 42px; padding: 0; justify-content: center; border-color: transparent; background: none; color: var(--ink-2); }
   #btn-follow svg { margin: 0; width: 20px; height: 20px; }
   .btn-back { padding-left: 4px; }
   .btn-back svg { width: 22px; height: 22px; }
   .saved { display: none; }
-  .task-page { padding: 8px 18px calc(90px + env(safe-area-inset-bottom)); }
+  .task-page { padding: 8px 18px calc(90px + var(--foot)); }
   #title { font-size: 28px; }
   .comment { margin-left: 41px; width: calc(100% - 41px); }
   .chain, .follow { margin-left: 0; }

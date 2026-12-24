@@ -39,7 +39,7 @@
 
     const KEYS = {
       url: 'planner.cloud.url', token: 'planner.cloud.token', theme: 'planner.cloud.theme',
-      side: 'planner.cloud.sidebarHidden', ticked: 'planner.v2.hideTicked', words: 'planner.v2.heartWords',
+      side: 'planner.cloud.sidebarHidden', ticked: 'planner.v2.hideTicked', words: 'planner.v2.heartWords', full: 'planner.v2.fullScreen',
     };
     const conn = { url: disk.getItem(KEYS.url) || '', token: disk.getItem(KEYS.token) || '' };
     const connected = () => Boolean(demo || (conn.url && conn.token));
@@ -537,6 +537,7 @@
       const at = slip && slip.getBoundingClientRect();
       openId = id;
       if (tg.app) tg.app.BackButton[id ? 'show' : 'hide']();
+      paintTelegram();
       render();
       const d = drafts.get(id) || {};
       $('step-text').value = d.step || '';
@@ -998,6 +999,11 @@
       $('cfg-off').hidden = !connected() || Boolean(demo);
       $('cfg-link').hidden = $('cfg-off').hidden;
       $('cfg-export').hidden = !store.loaded;
+      $('cfg-tg').hidden = !canFill();
+      if (canFill()) {
+        $('cfg-full').checked = disk.getItem(KEYS.full) !== 'false';
+        tg.app.checkHomeScreenStatus((status) => { $('cfg-icon').hidden = status === 'unsupported' || status === 'added'; });
+      }
       $('dlg-settings').showModal();
     }
     $('btn-settings').addEventListener('click', openSettings);
@@ -1101,6 +1107,7 @@
       const dark = (disk.getItem(KEYS.theme) || (systemDark.matches ? 'dark' : 'light')) === 'dark';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#10211d' : '#24524a');
+      paintTelegram();
     }
     function toggleTheme() {
       remember(KEYS.theme, document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -1231,6 +1238,30 @@
 
     /* ---------- Telegram ---------- */
 
+    const onPhone = () => Boolean(tg.app) && /^(android|ios)/.test(tg.app.platform || '');
+    const canFill = () => onPhone() && tg.app.isVersionAtLeast('8.0');
+
+    /** Telegram's status bar takes the colour of what is on screen, so its clock stays readable. */
+    function paintTelegram() {
+      if (!tg.app) return;
+      const css = getComputedStyle(document.documentElement);
+      const colour = css.getPropertyValue(openId && narrow.matches ? '--paper' : '--desk').trim();
+      try {
+        if (tg.app.isVersionAtLeast('6.9')) tg.app.setHeaderColor(colour);
+        if (tg.app.isVersionAtLeast('6.1')) tg.app.setBackgroundColor(colour);
+        if (tg.app.isVersionAtLeast('7.10')) tg.app.setBottomBarColor(colour);
+      } catch { /* cosmetic only */ }
+    }
+
+    $('cfg-full').addEventListener('change', () => {
+      remember(KEYS.full, String($('cfg-full').checked));
+      tg.app[$('cfg-full').checked ? 'requestFullscreen' : 'exitFullscreen']();
+    });
+    $('cfg-icon').addEventListener('click', () => {
+      $('dlg-settings').close();
+      tg.app.addToHomeScreen();
+    });
+
     async function startTelegram() {
       const api = query.get('api') || '';
       const url = /^[A-Za-z0-9_-]{20,}$/.test(api) ? `https://script.google.com/macros/s/${api}/exec` : conn.url;
@@ -1245,9 +1276,13 @@
         if (app.disableVerticalSwipes && app.isVersionAtLeast('7.7')) app.disableVerticalSwipes();
         app.BackButton.onClick(closeTask);
         app.BackButton[openId ? 'show' : 'hide']();
+        paintTelegram();
+        // On a phone, take the whole screen so it feels like an app of its own
+        if (canFill() && disk.getItem(KEYS.full) !== 'false') app.requestFullscreen();
       };
       document.head.appendChild(s);
       if (url === conn.url && conn.token) return;
+      if (!url) { openSettings(); return; }
       // Anyone can write a link that points here with a different backend, so never switch without asking
       if (conn.url && conn.url !== url && !confirm('This link connects the planner to a different sheet. Switch to it?')) return;
       // Telegram's signed launch data stands in for the passcode
