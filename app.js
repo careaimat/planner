@@ -1002,7 +1002,9 @@
       $('cfg-tg').hidden = !canFill();
       if (canFill()) {
         $('cfg-full').checked = disk.getItem(KEYS.full) !== 'false';
-        tg.app.checkHomeScreenStatus((status) => { $('cfg-icon').hidden = status === 'unsupported' || status === 'added'; });
+        if (typeof tg.app.checkHomeScreenStatus === 'function') {
+          tg.app.checkHomeScreenStatus((status) => { $('cfg-icon').hidden = status === 'unsupported' || status === 'added'; });
+        }
       }
       $('dlg-settings').showModal();
     }
@@ -1037,7 +1039,12 @@
 
     function useConnection(url, token) {
       // A different sheet must not inherit this one's tasks or unsent changes
-      if (conn.url !== url && conn.url) { store.reset(); show(null); }
+      if (conn.url !== url && conn.url) {
+        store.reset();
+        disk.removeItem('planner.v2.store');
+        drafts.clear();
+        show(null);
+      }
       Object.assign(conn, { url, token });
       remember(KEYS.url, url);
       remember(KEYS.token, token);
@@ -1076,8 +1083,10 @@
 
     $('cfg-off').addEventListener('click', () => {
       if (store.outbox.length && !confirm(`${store.outbox.length} unsent changes will be lost. Disconnect anyway?`)) return;
-      Object.values(KEYS).slice(0, 2).forEach((k) => disk.removeItem(k));
+      [KEYS.url, KEYS.token, KEYS.words].forEach((k) => disk.removeItem(k));
       Object.assign(conn, { url: '', token: '' });
+      words = [];
+      drafts.clear();
       store.reset();
       $('dlg-settings').close();
       show(null);
@@ -1231,9 +1240,10 @@
     // Redraw after midnight so the date and "in 3 days" are right
     let day = new Date().toDateString();
     setInterval(() => {
-      if (day === new Date().toDateString()) return;
-      day = new Date().toDateString();
-      if (!edit) render();
+      const today = new Date().toDateString();
+      if (day === today || edit) return;
+      day = today;
+      render();
     }, 60000);
 
     /* ---------- Telegram ---------- */
@@ -1285,6 +1295,8 @@
       if (!url) { openSettings(); return; }
       // Anyone can write a link that points here with a different backend, so never switch without asking
       if (conn.url && conn.url !== url && !confirm('This link connects the planner to a different sheet. Switch to it?')) return;
+      if (conn.url && conn.url !== url && store.outbox.length &&
+        !confirm(`${store.outbox.length} unsent changes for the current sheet will be lost. Switch anyway?`)) return;
       // Telegram's signed launch data stands in for the passcode
       try {
         const reply = await call('telegramAuth', { initData: tg.initData }, { url, token: '' });
@@ -1307,6 +1319,8 @@
         history.replaceState(null, '', location.pathname + location.search);
         // A link from someone else could otherwise quietly redirect new tasks to their sheet
         if (conn.url && conn.url !== cfg.url && !confirm('This link connects the planner to a different sheet. Switch to it?')) return;
+        if (conn.url && conn.url !== cfg.url && store.outbox.length &&
+          !confirm(`${store.outbox.length} unsent changes for the current sheet will be lost. Switch anyway?`)) return;
         if (typeof cfg.words === 'string' && cfg.words) setWords(cfg.words);
         useConnection(cfg.url.trim(), cfg.token.trim());
       } catch {

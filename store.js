@@ -76,7 +76,7 @@
     reset() {
       Object.assign(this, {
         tasks: [], outbox: [], conflicts: {}, rev: '', modern: false, loaded: false,
-        status: 'idle', error: '', epoch: 0, sending: null, fails: 0, renamed: {},
+        status: 'idle', error: '', epoch: (this.epoch || 0) + 1, refreshing: false, sending: null, fails: 0, renamed: {},
       });
       clearTimeout(this.timer);
     }
@@ -336,7 +336,16 @@
         this.tasks = this.tasks.filter((t) => t.id !== op.id);
         // Text written for a task that was deleted elsewhere comes back as a task rather than vanishing
         if (op.type === 'update' && op.fields.body && known) {
-          this.create({ ...known, ...op.fields, id: newId(), bodyRev: undefined });
+          const time = Date.now();
+          const stamp = localIso(time);
+          const rescued = {
+            ...known, ...op.fields, id: newId(), bodyRev: undefined, created: stamp, updated: stamp,
+          };
+          this.rename(op.id, rescued.id);
+          this.outbox.forEach((o) => {
+            if (o.id === rescued.id && o.type === 'update') o.base = null;
+          });
+          this.outbox.unshift({ type: 'create', id: rescued.id, task: rescued, at: time });
           this.onNotice('This task was deleted somewhere else, so your text was saved as a new copy.');
         }
         return;
